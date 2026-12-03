@@ -1,21 +1,140 @@
 /**
  * Unified 416K WebGL Micro-Dot Hero Choreography
- * Stage 1 (0.0s -> 3.85s): Rotating dark-black obsidian ink 3D Fibonacci Particle Sphere
- *                          ("Полумесяц", speed 2.5x, turb 0.65, bright 1.60, ~208K dots)
- *                          spinning smoothly in 3D while dancing silently to a 128 BPM
- *                          Central Asian Toi / Disco rhythm directly on warm paper.
- * Stage 2 (3.85s -> 6.65s): Fluid Curl-Smoke Stream Morph — the rotating 3D sphere
- *                           unwinds into graceful curved obsidian-ink smoke currents
- *                           (driven by live 3D Curl-Noise, zero rigid tilted silhouette,
- *                           zero dark flash) and crystallizes smoothly upright into
- *                           Bael's razor-sharp 416,015-dot photo.
  *
- * Zero <img> tag, zero background box, zero cursor-tracking, 0% CPU/GPU once settled.
+ * Act 1 (0.0s  -> 2.5s):   Rotating dark-black obsidian 3D Particle Sphere dancing silently
+ *                          to a 128 BPM Central Asian Toi / Disco rhythm on warm paper.
+ * Act 2 (2.5s  -> 5.0s):   Fluid 3D Curl-Smoke Stream Morph into Bael's 416,015-dot portrait.
+ *
+ * Endless 3-Second Showcase Loop (repeats seamlessly forever, auto-pauses off-screen):
+ *   Stage A (3.0s):        Bael's razor-sharp 416K micro-dot photo.
+ *   Morph A->B (2.5s):     3D Curl-Smoke Vortex into the Marlis AI Logo.
+ *   Stage B (3.2s):        Live Marlis AI Logo — serious half-lidded eyes smoothly observing
+ *                          LEFT -> quick blink -> RIGHT -> CENTER + 68-dot wreath orbit.
+ *   Morph B->C (2.4s):     Silky 3D Ribbon Unspool into full-color 3D Soundwave.
+ *   Stage C (3.2s):        Living 3D Intertwined Soundwave Ribbons (burgundy -> gold -> emerald -> blue).
+ *   Morph C->A (2.5s):     Silky 3D Ribbon-to-Smoke Blossom smoothly back into Bael's 416K photo.
+ *
+ * Zero <img> tag, zero background box, zero cursor-tracking.
  */
 (() => {
   'use strict';
 
-  // Silent 128 BPM Central Asian Toi / Disco visual beat engine (zero audio!)
+  // Exact 68 organic dots of the Marlis AI logo from marlisai.com: [rNorm, baseAngle, radNorm, aspect]
+  const MARLIS_LOGO_RAW_DOTS = [
+    [0.3991, -1.7484, 0.0214, 0.808], [0.398, -1.453, 0.02, 0.907], [0.3926, 0.8063, 0.0199, 1.07],
+    [0.4137, -2.9897, 0.0188, 1.0], [0.4198, -2.3779, 0.0183, 1.079], [0.3781, 1.0723, 0.0182, 0.974],
+    [0.4262, 2.3737, 0.0176, 1.029], [0.3777, -0.8188, 0.0175, 0.868], [0.3827, -1.0851, 0.0175, 0.944],
+    [0.3933, -2.6094, 0.0174, 1.029], [0.3644, -0.5746, 0.0172, 0.892], [0.4222, 2.7514, 0.0172, 0.944],
+    [0.3842, 0.4361, 0.0171, 1.029], [0.3883, 1.3972, 0.017, 1.121], [0.3926, -2.1303, 0.0164, 0.941],
+    [0.3977, 2.1333, 0.0163, 0.97], [0.4258, -2.7483, 0.0162, 1.156], [0.4196, 3.0509, 0.0162, 1.0],
+    [0.4001, 1.7763, 0.0162, 1.03], [0.4271, -2.0136, 0.0157, 0.969], [0.3313, -1.8904, 0.0152, 0.938],
+    [0.4838, 2.893, 0.015, 0.968], [0.4471, 1.1705, 0.015, 1.259], [0.3357, 1.9073, 0.0148, 0.938],
+    [0.3484, 2.9183, 0.0148, 1.0], [0.4484, 0.2752, 0.0147, 0.935], [0.3673, 0.5875, 0.0146, 0.967],
+    [0.4104, 2.6158, 0.0145, 1.0], [0.3783, 0.154, 0.0141, 0.966], [0.322, -1.3382, 0.0141, 0.966],
+    [0.3451, -2.8928, 0.014, 0.966], [0.4242, 1.4996, 0.014, 1.0], [0.3161, 0.2581, 0.0136, 0.929],
+    [0.3641, -0.2592, 0.0134, 1.0], [0.4462, -0.2775, 0.0133, 0.964], [0.3793, 0.0007, 0.0133, 0.929],
+    [0.3947, -0.1544, 0.0131, 0.964], [0.4814, 2.2153, 0.013, 0.963], [0.4692, 1.8942, 0.0125, 1.0],
+    [0.4514, -0.607, 0.0123, 0.923], [0.3984, -0.4155, 0.0122, 0.96], [0.3216, 1.3309, 0.0121, 1.0],
+    [0.4831, -2.5767, 0.0113, 0.917], [0.4447, 2.0042, 0.0113, 1.045], [0.3101, -0.2595, 0.0111, 0.957],
+    [0.4789, -2.2179, 0.0111, 1.0], [0.4546, -1.304, 0.011, 1.0], [0.4593, -0.98, 0.0107, 1.0],
+    [0.4595, 0.9769, 0.0104, 1.0], [0.4582, 1.3184, 0.0104, 0.955], [0.3433, 2.6075, 0.0102, 0.952],
+    [0.334, 2.2122, 0.0097, 0.95], [0.329, -2.1949, 0.0095, 1.053], [0.4642, 0.5954, 0.0088, 0.944],
+    [0.3177, -1.0351, 0.0085, 1.0], [0.4151, -1.1839, 0.0085, 0.889], [0.4935, 2.5884, 0.0082, 1.062],
+    [0.3161, 1.0211, 0.0078, 0.938], [0.463, -1.8936, 0.0071, 0.933], [0.45, -1.738, 0.0057, 0.917],
+    [0.492, -3.141, 0.0055, 1.0], [0.3304, 1.6202, 0.0052, 0.909], [0.3388, 2.3902, 0.0023, 1.0],
+    [0.4502, 0.0077, 0.0023, 1.25], [0.4622, -1.5992, 0.0021, 0.8], [0.4828, -2.8785, 0.0019, 1.0],
+    [0.4736, 1.6075, 0.0019, 1.0], [0.4615, 1.7089, 0.0017, 1.333]
+  ];
+
+  function easeInOutCubic(u) {
+    return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+  }
+
+  function easeOutBack(u) {
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2);
+  }
+
+  function singleBlink(local, dur) {
+    if (local < 0 || local > dur) return 1;
+    const u = local / dur;
+    const minOpen = 0.08;
+    if (u < 0.42) return 1 - (1 - minOpen) * easeInOutCubic(u / 0.42);
+    if (u < 0.54) return minOpen;
+    return minOpen + (1 - minOpen) * easeOutBack((u - 0.54) / 0.46);
+  }
+
+  function smoothstepJS(e0, e1, x) {
+    const t = Math.max(0, Math.min(1, (x - e0) / Math.max(0.0001, e1 - e0)));
+    return t * t * (3 - 2 * t);
+  }
+
+  // Choreographed 3.0s Marlis AI Logo:
+  //   0.0s -> 1.5s: Classic friendly full-pill Marlis eyes (alive greeting blink + subtle curiosity)
+  //   1.5s -> 3.0s: Serious half-lidded eyes smoothly looking LEFT -> RIGHT -> CENTER!
+  function computeMarlisLogoState(holdSec, logoMorphProg) {
+    let open = 1.0;
+    let blinkTilt = 0.0;
+    let rippleAge = 99.0;
+    let gazeX = 0.0;
+    let gazeY = 0.0;
+    let lidLower = 0.0;
+    let browSlant = 0.0;
+
+    if (logoMorphProg < 1.0) {
+      // Wake up from photo vortex into the classic full-pill Marlis AI eyes
+      const wakeU = Math.max(0, Math.min(1, (logoMorphProg - 0.58) / 0.40));
+      open = 0.14 + 0.86 * (wakeU >= 1 ? 1 : easeOutBack(wakeU));
+      blinkTilt = Math.sin(wakeU * Math.PI) * -0.05;
+      if (logoMorphProg > 0.72) {
+        rippleAge = (logoMorphProg - 0.72) * 2.2;
+      }
+    } else {
+      const t = Math.max(0, holdSec);
+      rippleAge = 0.616 + t;
+
+      // --- HALF 1 (0.0s -> 1.5s): Classic full-pill Marlis AI eyes ---
+      // Crisp cute greeting blink at 0.45s -> 0.72s with gentle curious head sway
+      if (t >= 0.42 && t <= 0.70) {
+        open = Math.min(open, singleBlink(t - 0.42, 0.28));
+        rippleAge = (t - 0.42) * 1.4;
+      }
+      const classicMask = 1.0 - smoothstepJS(1.32, 1.55, t);
+      const classicGazeX = Math.sin(t * 2.3) * 0.014 * classicMask;
+      const classicGazeY = Math.cos(t * 2.1) * 0.006 * classicMask;
+      const classicTilt = Math.sin(t * 2.1) * 0.032 * classicMask;
+
+      // --- HALF 2 (1.5s -> 3.0s): Serious half-lidded eyes observing LEFT -> RIGHT -> CENTER ---
+      const seriousIn = smoothstepJS(1.42, 1.66, t);
+      lidLower = 0.48 * seriousIn;
+      browSlant = 0.17 * seriousIn;
+      if (t >= 1.44 && t <= 2.10) {
+        rippleAge = Math.min(rippleAge, (t - 1.44) * 1.5);
+      }
+
+      // Sweep: 1.52..1.92 (LEFT) -> 1.92..2.12 (hold LEFT) -> 2.12..2.56 (RIGHT) -> 2.56..2.76 (hold RIGHT) -> 2.76..3.00 (CENTER)
+      const lookLeft = easeInOutCubic(Math.max(0, Math.min(1, (t - 1.50) / 0.40)));
+      const sweepRight = easeInOutCubic(Math.max(0, Math.min(1, (t - 2.10) / 0.46)));
+      const returnCenter = easeInOutCubic(Math.max(0, Math.min(1, (t - 2.74) / 0.26)));
+
+      const seriousGazeX = -0.062 * lookLeft + 0.124 * sweepRight - 0.062 * returnCenter;
+      const seriousGazeY = -0.007 * seriousIn;
+      const seriousTilt = -0.095 * lookLeft + 0.190 * sweepRight - 0.095 * returnCenter;
+
+      gazeX = classicGazeX + seriousGazeX;
+      gazeY = classicGazeY + seriousGazeY;
+      blinkTilt = classicTilt + seriousTilt;
+    }
+
+    const idleTilt = Math.sin(holdSec * 1.1) * 0.012 * (logoMorphProg >= 1.0 ? 1.0 : 0.0);
+    const headTilt = idleTilt + blinkTilt;
+    const breath = 1.0 + 0.015 * Math.sin(holdSec * 2.1) * (logoMorphProg >= 1.0 ? 1.0 : 0.0);
+
+    return { open, headTilt, gazeX, gazeY, breath, rippleAge, lidLower, browSlant };
+  }
+
+  // Silent 128 BPM Central Asian Toi / Disco visual beat engine (Act 1)
   function computeGroove(tSec, strength) {
     if (strength <= 0.0001) {
       return { kick: 0, toiSync: 0, offBeat: 0, drop: 0, phase: 0, swayX: 0, swayY: 0 };
@@ -23,11 +142,8 @@
     const bpm = 128.0;
     const beatPos = tSec * (bpm / 60.0);
     const beatFrac = beatPos - Math.floor(beatPos);
-
-    // 1. Punchy 4-on-the-floor disco kick drum
     const kick = Math.exp(-beatFrac * 7.2) * strength;
 
-    // 2. Classic upbeat Toi 3+3+2 syncopated percussion bounce ("ta-da-dam! ta-da-dam!")
     const bar16 = (beatPos * 4.0) % 16.0;
     const toiHits = [0.0, 1.5, 3.0, 4.0, 6.0, 7.5, 8.0, 9.5, 11.0, 12.0, 13.5, 14.5];
     let toiSync = 0.0;
@@ -41,11 +157,9 @@
     }
     toiSync *= strength;
 
-    // 3. Crisp disco off-beat clap / hi-hat
     const offPos = (beatPos + 0.5) % 1.0;
     const offBeat = Math.exp(-offPos * 9.5) * strength;
 
-    // 4. 8-beat phrase drop & rhythmic build-up
     const phrasePos = (beatPos / 8.0) % 1.0;
     const dropBoom = Math.exp(-phrasePos * 16.0);
     const buildUp = phrasePos > 0.80
@@ -53,10 +167,8 @@
       : 0.0;
     const drop = Math.min(1.0, dropBoom * 1.15 + buildUp * 0.65) * strength;
 
-    // 5. Rhythmic 3D disco groove sway
     const swayY = Math.sin(beatPos * Math.PI * 0.5) * 0.14 * strength;
     const swayX = (Math.cos(beatPos * Math.PI) * 0.07 + kick * 0.045) * strength;
-
     return { kick, toiSync, offBeat, drop, phase: beatPos, swayX, swayY };
   }
 
@@ -72,7 +184,7 @@
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // -----------------------------------------------------------------------
-    // 1. Decode 416,015 micro-dots & build flawless Golden-Angle Fibonacci 3D Sphere
+    // 1. Decode 416,015 micro-dots & build Sphere + Marlis Logo + 3D Soundwave Maps
     // -----------------------------------------------------------------------
     const bin = atob(DATA.dotsBase64);
     const rawBytes = new Uint8Array(bin.length);
@@ -97,6 +209,9 @@
     const sphereAttr = new Float32Array(COUNT * 4); // [theta, cosPhi, layerRole, seed]
     const detailAttr = new Float32Array(COUNT * 4); // [randR, randZ, sizeRand, shellId]
     const metaU8 = new Uint8Array(COUNT * 4);       // [delay, imp, radialNorm, arcWeight]
+    const logoA = new Float32Array(COUNT * 4);      // eyes: [u, vCaps, eyeSign, keeper] | ring: [rNorm, baseAngle, offX, offY]
+    const logoB = new Float32Array(COUNT * 4);      // [partType(0=L,1=R,2=RingFade,3=RingKeep), wavePhase, swayAmp, swaySpeed]
+    const waveAttr = new Float32Array(COUNT * 4);   // [uX (-1..1), crossV (-1..1), ribbonIdx (0..2), tubeAngle]
 
     function hash01(i) {
       let x = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b);
@@ -108,8 +223,17 @@
       return (hash01(i * 3 + 11) + hash01(i * 3 + 12) + hash01(i * 3 + 13) - 1.5) * 0.85;
     }
 
-    // Fast O(N) counting sort by portrait Y into 256 bands so top-of-sphere pairs with head
-    // AND pure Golden-Angle theta keeps the 3D sphere 100% seamless with ZERO polar gaps!
+    const numMarlisDots = MARLIS_LOGO_RAW_DOTS.length;
+    const marlisCdf = new Float32Array(numMarlisDots);
+    let areaSum = 0;
+    for (let m = 0; m < numMarlisDots; m++) {
+      const rad = Math.max(0.0032, MARLIS_LOGO_RAW_DOTS[m][2]);
+      areaSum += rad * rad;
+      marlisCdf[m] = areaSum;
+    }
+    for (let m = 0; m < numMarlisDots; m++) marlisCdf[m] /= areaSum;
+
+    // Fast O(N) counting sort by portrait Y for uniform Fibonacci 3D Sphere
     const BUCKETS = 256;
     const bucketCounts = new Uint32Array(BUCKETS);
     const dotBucket = new Uint8Array(COUNT);
@@ -144,6 +268,10 @@
     const maxDistFromFace = Math.hypot(IMG_W * 0.58, IMG_H * 0.84);
     const maxRadial = Math.hypot(SUBJ_W * 0.55, SUBJ_H * 0.55);
     const goldenAngle = Math.PI * (3.0 - Math.sqrt(5.0));
+    const PILL_RECT_FRAC = 0.6815;
+
+    // Precompute spatially-correlated X for the 3D Soundwave so Logo -> Wave unspools left-to-right!
+    const logoApproxX = new Float32Array(COUNT);
 
     for (let i = 0; i < COUNT; i++) {
       const x = posXY[i * 2];
@@ -155,14 +283,15 @@
       const rank = bucketCursor[b]++;
       const uY = (rank + 0.5) / COUNT;
       const cosPhi = 1.0 - 2.0 * uY;
-      // Flawless Golden-Angle Fibonacci longitude -> 100% uniform seamless 3D sphere!
       const theta = (rank * goldenAngle) % (Math.PI * 2.0);
 
-      const h1 = hash01(i * 5 + 1);
-      const h2 = hash01(i * 5 + 2);
-      const h3 = hash01(i * 5 + 3);
-      const h4 = hash01(i * 5 + 4);
-      const h5 = hash01(i * 5 + 5);
+      const h1 = hash01(i * 7 + 1);
+      const h2 = hash01(i * 7 + 2);
+      const h3 = hash01(i * 7 + 3);
+      const h4 = hash01(i * 7 + 4);
+      const h5 = hash01(i * 7 + 5);
+      const h6 = hash01(i * 7 + 6);
+      const h7 = hash01(i * 7 + 7);
 
       const isPrimary = (i & 1) === 0;
       let layerRole = 2.0;
@@ -180,7 +309,6 @@
       detailAttr[c4 + 2] = h4;
       detailAttr[c4 + 3] = (rank % 3) / 2.0;
 
-      // Smooth organic wave arrival: eyes/face crystallize cleanly out of flowing smoke tendrils
       const dFace = Math.hypot(x - FACE_CX, y - FACE_CY) / maxDistFromFace;
       const rNorm = Math.min(1.0, Math.hypot(x - SUBJ_CX, y - SUBJ_CY) / maxRadial);
       const waveOffset = (0.5 + 0.5 * Math.sin(theta * 2.0 + cosPhi * 2.4)) * 0.14;
@@ -190,10 +318,114 @@
       metaU8[c4 + 1] = Math.round(imp * 255);
       metaU8[c4 + 2] = Math.round(rNorm * 255);
       metaU8[c4 + 3] = Math.round((0.45 + h1 * 0.55) * 255);
+
+      // --- Exact Marlis AI Logo Assignment ---
+      const isLogoKeeper = (i & 3) === 0;
+      const assignEye = rNorm < 0.44 || (rNorm < 0.56 && h6 < 0.42);
+
+      if (assignEye) {
+        const isRight = x >= SUBJ_CX;
+        let uPill, vCaps;
+        if (h7 < PILL_RECT_FRAC) {
+          uPill = h1 * 2.0 - 1.0;
+          vCaps = h3 * 2.0 - 1.0;
+        } else {
+          const ang = h1 * Math.PI;
+          const rr = Math.sqrt(h3);
+          uPill = Math.cos(ang) * rr;
+          const capSign = h4 < 0.5 ? -1.0 : 1.0;
+          vCaps = capSign * (1.0 + Math.sin(ang) * rr);
+        }
+        logoA[c4] = uPill;
+        logoA[c4 + 1] = vCaps;
+        logoA[c4 + 2] = isRight ? 1.0 : -1.0;
+        logoA[c4 + 3] = isLogoKeeper ? 1.0 : 0.0;
+
+        logoB[c4] = isRight ? 1.0 : 0.0;
+        logoB[c4 + 1] = h5 * 6.283185;
+        logoB[c4 + 2] = 0.0;
+        logoB[c4 + 3] = 0.0;
+
+        logoApproxX[i] = (isRight ? 0.1227 : -0.1227) + uPill * 0.041;
+      } else {
+        let lo = 0;
+        let hi = numMarlisDots - 1;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (marlisCdf[mid] < h7) lo = mid + 1;
+          else hi = mid;
+        }
+        const mIdx = lo;
+        const mDot = MARLIS_LOGO_RAW_DOTS[mIdx];
+        const mRNorm = mDot[0];
+        const mBaseAng = mDot[1];
+        const mRad = Math.max(0.0028, mDot[2]);
+        const mAspect = mDot[3];
+
+        const discAng = h1 * Math.PI * 2.0;
+        const discR = Math.sqrt(h3);
+        const rx = mRad * Math.sqrt(mAspect);
+        const ry = mRad / Math.sqrt(mAspect);
+        const ex = Math.cos(discAng) * discR * rx;
+        const ey = Math.sin(discAng) * discR * ry;
+        const dotTilt = mBaseAng + (mIdx % 3) * 0.4;
+        const ct = Math.cos(dotTilt);
+        const st = Math.sin(dotTilt);
+        const offX = ex * ct - ey * st;
+        const offY = ex * st + ey * ct;
+
+        logoA[c4] = mRNorm;
+        logoA[c4 + 1] = mBaseAng;
+        logoA[c4 + 2] = offX;
+        logoA[c4 + 3] = offY;
+
+        logoB[c4] = isLogoKeeper ? 3.0 : 2.0;
+        logoB[c4 + 1] = mIdx * 0.73;
+        logoB[c4 + 2] = 0.010 + (mIdx % 3) * 0.0035;
+        logoB[c4 + 3] = 0.72 + (mIdx % 5) * 0.14;
+
+        logoApproxX[i] = Math.cos(mBaseAng) * mRNorm + offX;
+      }
+    }
+
+    // --- Fast O(N) counting sort of logoApproxX -> strictly uniform uX in [-1..1] along the 3 Soundwave Ribbons! ---
+    // Guarantees 100% dense, even, gap-free tubular ribbons AND spatially smooth left-to-right morph from the Marlis Logo!
+    const xCounts = new Uint32Array(BUCKETS);
+    const xBucket = new Uint8Array(COUNT);
+    for (let i = 0; i < COUNT; i++) {
+      const nx = Math.max(0, Math.min(0.9999, (logoApproxX[i] + 0.52) / 1.04));
+      const b = (nx * BUCKETS) | 0;
+      xBucket[i] = b;
+      xCounts[b]++;
+    }
+    const xCursor = new Uint32Array(BUCKETS);
+    let xRun = 0;
+    for (let b = 0; b < BUCKETS; b++) {
+      xCursor[b] = xRun;
+      xRun += xCounts[b];
+    }
+
+    for (let i = 0; i < COUNT; i++) {
+      const c4 = i * 4;
+      const xRank = xCursor[xBucket[i]]++;
+      // Mild center-weighted mapping puts ~40% more dots along the tall steep central peaks
+      // while keeping left & right rounded tips completely solid!
+      const uLin = ((xRank + 0.5) / COUNT) * 2.0 - 1.0;
+      const uX = uLin * (0.70 + 0.30 * uLin * uLin);
+      const hA = hash01(i * 11 + 3);
+      const hB = hash01(i * 11 + 7);
+      // Uniform ribbon cross-section for razor-crisp, silky, gap-free edges!
+      const crossV = hA * 2.0 - 1.0;   // [-1..1] across ribbon width
+      const ribbonIdx = xRank % 3;     // 3 equally dense intertwined 3D ribbons!
+
+      waveAttr[c4] = uX;
+      waveAttr[c4 + 1] = crossV;
+      waveAttr[c4 + 2] = ribbonIdx;
+      waveAttr[c4 + 3] = hB * 2.0 - 1.0; // subtle organic micro-phase
     }
 
     // -----------------------------------------------------------------------
-    // 2. WebGL Setup (Unified Single-Canvas GPU Renderer)
+    // 2. WebGL Setup (Unified Single-Canvas GPU Renderer — 8 Attributes, WebGL 1.0 spec)
     // -----------------------------------------------------------------------
     let gl = null;
     try {
@@ -246,7 +478,6 @@
       return true;
     }
 
-    // Graceful 2D fallback if WebGL is unavailable
     if (!gl) {
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
@@ -279,21 +510,34 @@
       attribute vec4 aSphere; // x: theta, y: cosPhi, z: layerRole (0=shell, 1=volume, 2=companion), w: seed
       attribute vec4 aDetail; // x: randR, y: randZ, z: sizeRand, w: shellId
       attribute vec4 aMeta;   // x: delay, y: imp, z: radialNorm, w: arcWeight
+      attribute vec4 aLogoA;  // eyes: [u, vCaps, eyeSign, keeper] | ring: [rNorm, baseAngle, offX, offY]
+      attribute vec4 aLogoB;  // [partType(0=L,1=R,2=RingFade,3=RingKeep), wavePhase, swayAmp, swaySpeed]
+      attribute vec4 aWave;   // [uX (-1..1), crossV (-1..1), ribbonIdx (0..2), tubeZ (-1..1)]
 
       uniform vec2 uResolution;
       uniform vec2 uOffset;
       uniform vec2 uOrbCenter;
       uniform float uOrbRadiusPx;
+      uniform float uLogoSpanPx;
       uniform float uScale;
       uniform float uDpr;
       uniform float uBaseR;
       uniform float uDotScale;
       uniform float uTime;
-      uniform float uSpin;    // continuous visible 3D sphere rotation!
+      uniform float uSpin;
       uniform float uBeatPhase;
-      uniform vec4 uBeat;     // x: kick, y: toiSync, z: offBeat, w: drop
-      uniform vec2 uSway;     // x: swayX, y: swayY
-      uniform float uMorph;   // 0.0 = rotating dancing 3D sphere, 1.0 = settled photo
+      uniform vec4 uBeat;
+      uniform vec2 uSway;
+      uniform float uMorph;       // 0->1: 3D Sphere -> Photo
+      uniform float uLogoMorph;   // 0->1: Photo -> 3D Marlis AI Logo
+      uniform float uLogoTime;    // live clock for Marlis AI Logo
+      uniform vec4 uLogoEyes;     // x: open, y: headTilt, z: gazeX, w: gazeY
+      uniform vec2 uLogoBrow;     // x: lidLower (serious half-lid cut), y: browSlant (inward angle)
+      uniform float uLogoBreath;
+      uniform float uLogoRipple;
+      uniform float uWaveMorph;   // 0->1: Marlis AI Logo -> Living 3D Intertwined Soundwave
+      uniform float uWaveTime;    // live clock for flowing 3D Soundwave ribbons
+      uniform float uReturnMorph; // 0->1: Living 3D Soundwave -> Bael's 416K Photo (endless loop!)
       uniform float uMaxPt;
 
       varying vec3 vColor;
@@ -302,8 +546,8 @@
       varying float vRadiusPx;
 
       const float PI = 3.14159265359;
+      const float SHARED_ORBIT_SPEED = 0.145;
 
-      // 3D Simplex Noise with Analytical Gradient
       vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
       vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
       vec4 permute(vec4 x) { return mod289(((x * 34.0) + 1.0) * x); }
@@ -312,63 +556,48 @@
       vec4 snoiseGrad(vec3 v) {
         const vec2 C = vec2(1.0 / 6.0, 1.0 / 3.0);
         const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
-
         vec3 i  = floor(v + dot(v, C.yyy));
         vec3 x0 = v - i + dot(i, C.xxx);
-
         vec3 g = step(x0.yzx, x0.xyz);
         vec3 l = 1.0 - g;
         vec3 i1 = min(g.xyz, l.zxy);
         vec3 i2 = max(g.xyz, l.zxy);
-
         vec3 x1 = x0 - i1 + C.xxx;
         vec3 x2 = x0 - i2 + C.yyy;
         vec3 x3 = x0 - D.yyy;
-
         i = mod289(i);
         vec4 p = permute(permute(permute(
                    i.z + vec4(0.0, i1.z, i2.z, 1.0))
                  + i.y + vec4(0.0, i1.y, i2.y, 1.0))
                  + i.x + vec4(0.0, i1.x, i2.x, 1.0));
-
         float n_ = 0.142857142857;
         vec3 ns = n_ * D.wyz - D.xzx;
-
         vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
         vec4 x_ = floor(j * ns.z);
         vec4 y_ = floor(j - 7.0 * x_);
-
         vec4 x = x_ * ns.x + ns.yyyy;
         vec4 y = y_ * ns.x + ns.yyyy;
         vec4 h = 1.0 - abs(x) - abs(y);
-
         vec4 b0 = vec4(x.xy, y.xy);
         vec4 b1 = vec4(x.zw, y.zw);
-
         vec4 s0 = floor(b0) * 2.0 + 1.0;
         vec4 s1 = floor(b1) * 2.0 + 1.0;
         vec4 sh = -step(h, vec4(0.0));
-
         vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy;
         vec4 a1 = b1.xzyw + s1.xzyw * sh.zzww;
-
         vec3 p0 = vec3(a0.xy, h.x);
         vec3 p1 = vec3(a0.zw, h.y);
         vec3 p2 = vec3(a1.xy, h.z);
         vec3 p3 = vec3(a1.zw, h.w);
-
         vec4 norm = taylorInvSqrt(vec4(dot(p0, p0), dot(p1, p1), dot(p2, p2), dot(p3, p3)));
         p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
-
         vec4 m = max(0.6 - vec4(dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)), 0.0);
         vec4 m2 = m * m;
         vec4 m3 = m2 * m;
         vec4 m4 = m2 * m2;
-
         vec4 px = vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3));
         vec3 grad = -8.0 * (m3.x * px.x * x0 + m3.y * px.y * x1 + m3.z * px.z * x2 + m3.w * px.w * x3)
                   + (m4.x * p0 + m4.y * p1 + m4.z * p2 + m4.w * p3);
-
         return 42.0 * vec4(dot(m4, px), grad);
       }
 
@@ -386,7 +615,6 @@
         return mat2(c, -s, s, c);
       }
 
-      // Quintic smootherstep blended with silky quartic landing
       float easeSilky(float t) {
         float t2 = t * t;
         float t3 = t2 * t;
@@ -396,11 +624,404 @@
         return mix(smoother, outQ, 0.30);
       }
 
+      // Exact rich jewel-tone horizontal color ramp matching the 3D soundwave reference:
+      // Deep Wine Burgundy -> Magenta Plum -> Warm Marigold Gold -> Deep Forest Emerald -> Ocean Teal -> Sapphire Blue
+      vec3 sampleSoundwaveColor(float tNorm, float tubeShade) {
+        vec3 cBurgundy = vec3(0.50, 0.04, 0.24);
+        vec3 cMagenta  = vec3(0.62, 0.08, 0.28);
+        vec3 cAmber    = vec3(0.93, 0.64, 0.13);
+        vec3 cEmerald  = vec3(0.08, 0.44, 0.25);
+        vec3 cTeal     = vec3(0.06, 0.31, 0.42);
+        vec3 cCobalt   = vec3(0.06, 0.31, 0.59);
+
+        vec3 col = mix(cBurgundy, cMagenta, smoothstep(0.00, 0.20, tNorm));
+        col = mix(col, cAmber,   smoothstep(0.24, 0.46, tNorm));
+        col = mix(col, cEmerald, smoothstep(0.50, 0.67, tNorm));
+        col = mix(col, cTeal,    smoothstep(0.70, 0.84, tNorm));
+        col = mix(col, cCobalt,  smoothstep(0.84, 1.00, tNorm));
+
+        return clamp(col * tubeShade, 0.0, 1.0);
+      }
+
+      // Compute exact live animated 3D Intertwined Soundwave Ribbons (faithful to uploaded reference!)
+      void computeSoundwave(out vec2 wavePx, out vec3 waveCol, out float waveDotScale, out float waveDepthZ) {
+        float uX = aWave.x;         // [-1..1] left -> right (center-weighted density)
+        float crossV = aWave.y;     // [-1..1] uniform across rounded ribbon thickness
+        float rIdx = aWave.z;       // 0, 1, 2
+        float wt = uWaveTime;
+
+        // Smooth bell pinch envelope -> both left & right tips converge cleanly into rounded points!
+        float xNorm = (uX + 1.0) * 0.5;
+        float sPinch = sin(xNorm * PI);
+        float envCore = sPinch * sPinch * exp(-uX * uX * 1.45);
+        float envWide = sPinch * exp(-uX * uX * 0.92);
+
+        // Expressive living voice cadence (gentle organic swells like AI speaking smoothly)
+        float voiceBreath = 0.88 + 0.14 * sin(wt * 1.55) + 0.07 * sin(wt * 2.75 + 1.1);
+        float voiceShift  = 0.90 + 0.13 * cos(wt * 1.30 + 0.7);
+
+        float xScale = 0.56; // wide, sleek horizontal proportion matching reference
+        float yCenter;
+        float dyDu;
+        float zRibbon;
+        float thickNorm;
+
+        if (rIdx < 0.5) {
+          // Ribbon 0: Tall iconic central marigold peak -> deep emerald trough -> pinched tips
+          float ph = uX * 9.4 - wt * 1.95 + 1.42;
+          float amp = 0.37 * envCore * voiceBreath;
+          float s2 = 0.042 * envWide;
+          float ph2 = uX * 4.2 - wt * 1.05;
+          yCenter = -sin(ph) * amp + cos(ph2) * s2;
+          dyDu = -cos(ph) * 9.4 * amp - sin(ph2) * 4.2 * s2;
+          zRibbon = cos(ph) * 0.22 * envWide;
+          thickNorm = 0.0195;
+        } else if (rIdx < 1.5) {
+          // Ribbon 1: Secondary intertwined harmonic arch wave (creates signature braided loops!)
+          float ph = uX * 6.6 + wt * 1.50 - 0.85;
+          float amp = 0.28 * envWide * voiceShift;
+          float s2 = 0.032 * envWide;
+          float ph2 = uX * 3.1 - wt * 0.85;
+          yCenter = sin(ph) * amp - sin(ph2) * s2;
+          dyDu = cos(ph) * 6.6 * amp - cos(ph2) * 3.1 * s2;
+          zRibbon = sin(ph + 1.1) * 0.25 * envWide;
+          thickNorm = 0.0185;
+        } else {
+          // Ribbon 2: Deep sweeping counter-ribbon (creates lush 3D woven loops left & right!)
+          float ph = uX * 5.0 - wt * 1.25 + 2.05;
+          float amp = 0.26 * envWide * (0.91 + 0.11 * sin(wt * 1.95 - 0.8));
+          float s2 = 0.028 * envCore;
+          float ph2 = uX * 8.0 + wt * 1.60;
+          yCenter = cos(ph) * amp + sin(ph2) * s2;
+          dyDu = -sin(ph) * 5.0 * amp + cos(ph2) * 8.0 * s2;
+          zRibbon = -cos(ph + 0.7) * 0.23 * envWide;
+          thickNorm = 0.0180;
+        }
+
+        // Exact analytical slope dy/dx = (dy/du) / xScale -> uniform buttery ribbon thickness even on steepest peaks!
+        float dyDx = dyDu / xScale;
+        float slopeLen = sqrt(1.0 + dyDx * dyDx);
+        vec2 normal = vec2(-dyDx, 1.0) / slopeLen;
+
+        // Smoothly rounded pill-cap tips at both left & right ends!
+        float endRound = sqrt(max(0.02, smoothstep(0.0, 0.075, sPinch)));
+        float tipTaper = (0.76 + 0.24 * smoothstep(0.0, 0.20, sPinch)) * endRound;
+        vec2 localXY = vec2(uX * xScale, yCenter) + normal * (crossV * thickNorm * tipTaper);
+
+        // Subtle living 3D perspective tilt as the wave flows
+        float edgeRound = sqrt(max(0.0, 1.0 - crossV * crossV));
+        float zTotal = zRibbon + edgeRound * thickNorm * 0.85;
+        vec3 p3 = vec3(localXY.x, localXY.y, zTotal);
+        p3.xz = rot2(sin(wt * 0.45) * 0.16) * p3.xz;
+        p3.yz = rot2(cos(wt * 0.35) * 0.09) * p3.yz;
+
+        float persp = 2.50 / max(2.50 - p3.z, 0.85);
+        float waveSpan = uLogoSpanPx * 1.06;
+        wavePx = uOrbCenter + p3.xy * persp * waveSpan;
+
+        // Smooth deterministic 3D tubular silk shading (zero speckle noise, silky glossy spine!)
+        float cylHighlight = 0.82 + 0.24 * edgeRound - 0.09 * crossV;
+        float depthShade = clamp(0.84 + zRibbon * 0.56, 0.64, 1.12);
+        float ribbonTint = (rIdx > 1.5) ? 0.90 : 1.0;
+
+        waveCol = sampleSoundwaveColor(xNorm, cylHighlight * depthShade * ribbonTint);
+        // Subtle radius compensation on steep slopes keeps steep peaks 100% solid & liquid-smooth!
+        float slopeFill = 1.0 + min(0.55, (slopeLen - 1.0) * 0.15);
+        waveDotScale = 1.34 * slopeFill * (0.86 + 0.14 * persp);
+        waveDepthZ = p3.z;
+      }
+
+      // Compute exact live animated Marlis AI Logo position in screen pixels (faithful to marlisai.com!)
+      vec2 computeMarlisLogoPx(out float logoDotScale) {
+        float partType = aLogoB.x;
+        float openAmt = uLogoEyes.x;
+        float headTilt = uLogoEyes.y;
+        float gazeX = uLogoEyes.z;
+        float gazeY = uLogoEyes.w;
+        float lt = uLogoTime;
+
+        if (partType < 1.5) {
+          float eyeSign = aLogoA.z;
+          float uPill = aLogoA.x;
+          float vCaps = aLogoA.y;
+
+          float squashW = 1.0 + max(0.0, 1.0 - openAmt) * 0.14;
+          float eyeW = 0.0815 * squashW;
+          float eyeH = max(eyeW * 0.28, 0.2185 * uLogoBreath * openAmt);
+          float halfW = eyeW * 0.5;
+          float halfH = eyeH * 0.5;
+          float capR = min(halfW, halfH);
+          float halfStraight = max(0.0, halfH - capR);
+
+          float lx = uPill * halfW;
+          float ly;
+          if (abs(vCaps) <= 1.0) {
+            ly = vCaps * halfStraight;
+          } else {
+            float capSign = vCaps >= 0.0 ? 1.0 : -1.0;
+            ly = capSign * (halfStraight + (abs(vCaps) - 1.0) * capR);
+          }
+
+          // Serious half-lidded upper eyelid cut (crisp slanted brow + softly rounded U-bottom!)
+          float blinkMask = smoothstep(0.28, 0.72, openAmt);
+          float effLid = uLogoBrow.x * blinkMask;
+          float effSlant = uLogoBrow.y * blinkMask;
+          if (effLid > 0.001) {
+            float capArc = sqrt(max(0.0, capR * capR - lx * lx));
+            float yPillTop = -(halfStraight + capArc);
+            float lidTopY = min(-halfH + effLid * eyeH + effSlant * (-eyeSign * lx), halfStraight * 0.45);
+            if (ly < 0.0 && lidTopY > yPillTop) {
+              float uTop = clamp((ly - yPillTop) / max(0.0005, -yPillTop), 0.0, 1.0);
+              float lyCut = mix(lidTopY, 0.0, uTop);
+              ly = mix(ly, lyCut, smoothstep(0.0, 0.06, effLid));
+            }
+            // Gently re-center the half-lidded eye vertically inside the 68-dot ring
+            ly -= effLid * eyeH * 0.28;
+          }
+
+          float eyeTilt = headTilt + eyeSign * gazeX * 0.55;
+          vec2 pEye = rot2(eyeTilt) * vec2(lx, ly);
+
+          // Subtle 3D head-turn perspective when observing left & right!
+          float eyeTurnScale = 1.0 + eyeSign * gazeX * 1.15;
+          vec2 eyeOffset = rot2(headTilt) * vec2(eyeSign * 0.1227 * eyeTurnScale, 0.0);
+          vec2 localNorm = eyeOffset + pEye + vec2(gazeX, gazeY);
+
+          float zEye = 0.09 * sin(headTilt) * eyeSign - eyeSign * gazeX * 1.25;
+          float pScale = 2.4 / max(2.4 - zEye, 0.8);
+          logoDotScale = 1.38;
+          return uOrbCenter + localNorm * pScale * uLogoSpanPx;
+        } else {
+          float rNorm = aLogoA.x;
+          float baseAngle = aLogoA.y;
+          vec2 dotOff = aLogoA.zw;
+
+          float wavePhase = aLogoB.y;
+          float swayAmp = aLogoB.z;
+          float swaySpeed = aLogoB.w;
+
+          float sharedAngle = lt * SHARED_ORBIT_SPEED;
+          float microSway = sin(lt * swaySpeed + wavePhase) * swayAmp;
+          float angle = baseAngle + sharedAngle + microSway;
+          float ecc = 0.008 + fract(wavePhase * 0.37) * 0.008;
+          float radialBreath = 1.0 + ecc * sin(lt * 1.05 + wavePhase);
+
+          float rippleBoost = 0.0;
+          if (uLogoRipple < 0.90) {
+            float waveFront = 0.26 + uLogoRipple * 0.62;
+            float distW = abs(rNorm - waveFront);
+            if (distW < 0.15) {
+              rippleBoost = cos((distW / 0.15) * PI * 0.5) * exp(-uLogoRipple * 3.6);
+            }
+          }
+
+          vec2 rotOff = rot2(sharedAngle + microSway) * dotOff * (1.0 + rippleBoost * 0.22);
+          float r = rNorm * radialBreath * (1.0 + rippleBoost * 0.075);
+
+          vec2 centerNorm = vec2(cos(angle) * r, sin(angle) * r) + rotOff;
+          vec3 p3 = vec3(centerNorm.x, centerNorm.y, sin(angle * 2.0 + lt * 0.6) * 0.045 + rippleBoost * 0.12);
+          p3.xz = rot2(gazeX * 1.6) * p3.xz;
+          p3.yz = rot2(headTilt * 0.65) * p3.yz;
+
+          float persp = 2.35 / max(2.35 - p3.z, 0.8);
+          logoDotScale = 1.32 * (1.0 + rippleBoost * 0.20);
+          return uOrbCenter + (p3.xy * persp + vec2(gazeX, gazeY) * 0.25 * rNorm) * uLogoSpanPx;
+        }
+      }
+
       void main() {
         vec2 targetScreenPx = aPos * uScale + uOffset;
 
-        // Instant zero-noise fast path once settled into the crisp final portrait
-        if (uMorph >= 0.9999) {
+        // --- ACT 8: Silky 3D Soundwave -> Bael's 416K Photo Return Morph (seamless endless cycle!) ---
+        if (uReturnMorph > 0.0001) {
+          float partType = aLogoB.x;
+          float isKeeper = (partType < 1.5) ? aLogoA.w : step(2.5, partType);
+
+          vec2 wavePx;
+          vec3 waveCol;
+          float waveDotScale;
+          float waveDepthZ;
+          computeSoundwave(wavePx, waveCol, waveDotScale, waveDepthZ);
+
+          // Center-outward ribbon release so the colored waves blossom gracefully back into Bael's portrait!
+          float xNorm = (aWave.x + 1.0) * 0.5;
+          float st = clamp(abs(aWave.x) * 0.16 + aMeta.x * 0.18 + aSphere.w * 0.08, 0.0, 0.38);
+          float local = clamp((uReturnMorph - st) / max(0.001, 1.0 - st), 0.0, 1.0);
+          float e = easeSilky(local);
+          float bell = sin(e * PI);
+
+          vec2 normWave = (wavePx - uOrbCenter) / max(uLogoSpanPx * 0.5, 1.0);
+          vec3 curl3D = fastCurl(vec3(normWave * 2.1 + aWave.z * 1.1, e * 1.85 + uReturnMorph * 0.9), vec3(53.1, 29.4, 71.8));
+
+          vec2 linearPx = mix(wavePx, targetScreenPx, e);
+          vec2 delta = targetScreenPx - wavePx;
+          float dist = length(delta) + 0.001;
+          vec2 perp = vec2(-delta.y, delta.x) / dist;
+
+          float scaleNorm = uLogoSpanPx / 340.0;
+          float rDir = aWave.z < 0.5 ? 1.0 : (aWave.z < 1.5 ? -1.0 : -0.5);
+          float zArc = bell * (0.55 * curl3D.z + 0.26 * rDir * sin(xNorm * PI));
+          float persp3D = 2.50 / max(2.50 - zArc, 0.85);
+
+          vec2 rel = (linearPx - uOrbCenter) * (1.0 + bell * 0.12);
+          vec2 curvedPx = uOrbCenter + (rot2(bell * -0.22 * rDir) * rel) * persp3D;
+          vec2 silkSmoke = curl3D.xy * (96.0 * scaleNorm) * bell + perp * (sin(e * PI) * 28.0 * rDir * scaleNorm);
+          vec2 finalScreenPx = curvedPx + silkSmoke;
+
+          vec3 finalCol = mix(waveCol, aColorAlpha.rgb, smoothstep(0.18, 0.82, e));
+
+          float rPhoto = uBaseR * uDotScale * (aMeta.y > 0.45 && e > 0.85 ? 0.92 : 1.0);
+          float photoRadPx = rPhoto * uScale * uDpr;
+          float waveRadPx = clamp(uBaseR * uDotScale * waveDotScale * uScale * uDpr, 1.0 * uDpr, 4.4 * uDpr);
+          float finalRadPx = mix(waveRadPx, photoRadPx, smoothstep(0.24, 0.92, e)) * (1.0 - bell * 0.22) * (0.85 + 0.15 * persp3D);
+
+          float finalAlpha;
+          if (isKeeper > 0.5) {
+            finalAlpha = mix(0.96, aColorAlpha.a, smoothstep(0.22, 0.90, e)) * (1.0 - bell * 0.18);
+          } else {
+            // 312K companion photo dots materialize smoothly from the colored silk streams
+            finalAlpha = aColorAlpha.a * smoothstep(0.22, 0.86, e);
+          }
+
+          if (finalAlpha <= 0.003 || finalRadPx <= 0.04) {
+            gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
+            gl_PointSize = 0.0;
+            vColor = vec3(0.0); vAlpha = 0.0; vPointSize = 0.0; vRadiusPx = 0.0;
+            return;
+          }
+
+          vec2 clip = (finalScreenPx / uResolution) * 2.0 - 1.0;
+          gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+          float ptSize = clamp(finalRadPx * 2.0 + 2.0, 1.0, uMaxPt);
+          gl_PointSize = ptSize;
+          vColor = finalCol;
+          vAlpha = finalAlpha;
+          vPointSize = ptSize;
+          vRadiusPx = finalRadPx;
+          return;
+        }
+
+        // --- ACT 7: Live Flowing 3D Intertwined Voice Soundwave (fast zero-noise GPU loop at 120 FPS!) ---
+        if (uWaveMorph >= 0.9999) {
+          float partType = aLogoB.x;
+          float isKeeper = (partType < 1.5) ? aLogoA.w : step(2.5, partType);
+          if (isKeeper < 0.5) {
+            gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
+            gl_PointSize = 0.0;
+            vColor = vec3(0.0); vAlpha = 0.0; vPointSize = 0.0; vRadiusPx = 0.0;
+            return;
+          }
+          vec2 wavePx;
+          vec3 waveCol;
+          float waveDotScale;
+          float waveDepthZ;
+          computeSoundwave(wavePx, waveCol, waveDotScale, waveDepthZ);
+
+          vec2 clipW = (wavePx / uResolution) * 2.0 - 1.0;
+          gl_Position = vec4(clipW.x, -clipW.y, 0.0, 1.0);
+          float radPx = clamp(uBaseR * uDotScale * waveDotScale * uScale * uDpr, 1.0 * uDpr, 4.4 * uDpr);
+          float ptSize = clamp(radPx * 2.0 + 2.0, 1.0, uMaxPt);
+          gl_PointSize = ptSize;
+          vColor = waveCol;
+          vAlpha = 0.96;
+          vPointSize = ptSize;
+          vRadiusPx = radPx;
+          return;
+        }
+
+        // --- ACT 6: Silky 3D Ribbon Morph (Marlis AI Logo -> Living 3D Colored Soundwave!) ---
+        if (uLogoMorph >= 0.9999 && uWaveMorph > 0.0001) {
+          float partType = aLogoB.x;
+          float isKeeper = (partType < 1.5) ? aLogoA.w : step(2.5, partType);
+          if (isKeeper < 0.5) {
+            gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
+            gl_PointSize = 0.0;
+            vColor = vec3(0.0); vAlpha = 0.0; vPointSize = 0.0; vRadiusPx = 0.0;
+            return;
+          }
+
+          float logoDotScale;
+          vec2 logoPx = computeMarlisLogoPx(logoDotScale);
+
+          vec2 wavePx;
+          vec3 waveCol;
+          float waveDotScale;
+          float waveDepthZ;
+          computeSoundwave(wavePx, waveCol, waveDotScale, waveDepthZ);
+
+          // Musical left-to-right harp-sweep stagger so every Marlis dot melts into 3 flowing silk threads!
+          float xNorm = (aWave.x + 1.0) * 0.5;
+          float ribbonLag = aWave.z * 0.065;
+          float st = clamp(xNorm * 0.20 + ribbonLag + aSphere.w * 0.14, 0.0, 0.42);
+          float local = clamp((uWaveMorph - st) / max(0.001, 1.0 - st), 0.0, 1.0);
+          float e = easeSilky(local);
+          float bell = sin(e * PI);
+
+          // Per-ribbon 3D Curl-Noise silk lift splits each Marlis dot cleanly into 3 luminous streams!
+          vec2 normPos = (logoPx - uOrbCenter) / max(uLogoSpanPx * 0.5, 1.0);
+          vec3 curl3D = fastCurl(vec3(normPos * 2.5 + aWave.z * 1.7, e * 1.9 + uWaveMorph * 0.8), vec3(41.2, 17.8, 63.5));
+
+          vec2 linearPx = mix(logoPx, wavePx, e);
+          vec2 delta = wavePx - logoPx;
+          float dist = length(delta) + 0.001;
+          vec2 perp = vec2(-delta.y, delta.x) / dist;
+
+          // Graceful 3D orbital arc + ribbon-specific vertical braid lift!
+          float scaleNorm = uLogoSpanPx / 340.0;
+          float rDir = aWave.z < 0.5 ? 1.0 : (aWave.z < 1.5 ? -1.0 : 0.4);
+          float zArc = bell * (0.52 * curl3D.z + 0.30 * rDir * sin(xNorm * PI));
+          float persp3D = 2.45 / max(2.45 - zArc, 0.85);
+
+          vec2 rel = (linearPx - uOrbCenter) * (1.0 + bell * 0.12);
+          vec2 curvedPx = uOrbCenter + (rot2(bell * 0.26 * rDir) * rel) * persp3D;
+          vec2 silkFlow = curl3D.xy * (86.0 * scaleNorm) * bell + perp * (sin(e * PI) * 32.0 * rDir * scaleNorm);
+          vec2 finalScreenPx = curvedPx + silkFlow;
+
+          // Velvety obsidian ink blooms seamlessly into rich burgundy -> gold -> emerald -> sapphire!
+          vec3 marlisInk = vec3(0.075, 0.078, 0.090);
+          vec3 finalCol = mix(marlisInk, waveCol, smoothstep(0.12, 0.76, e));
+
+          float logoRadPx = clamp(uBaseR * uDotScale * logoDotScale * uScale * uDpr, 1.0 * uDpr, 4.2 * uDpr);
+          float waveRadPx = clamp(uBaseR * uDotScale * waveDotScale * uScale * uDpr, 1.0 * uDpr, 4.4 * uDpr);
+          float finalRadPx = mix(logoRadPx, waveRadPx, smoothstep(0.20, 0.90, e)) * (1.0 - bell * 0.20) * (0.85 + 0.15 * persp3D);
+
+          vec2 clip = (finalScreenPx / uResolution) * 2.0 - 1.0;
+          gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+          float ptSize = clamp(finalRadPx * 2.0 + 2.0, 1.0, uMaxPt);
+          gl_PointSize = ptSize;
+          vColor = finalCol;
+          vAlpha = 0.96 * (1.0 - bell * 0.16);
+          vPointSize = ptSize;
+          vRadiusPx = finalRadPx;
+          return;
+        }
+
+        // --- ACT 5: Live Animated Marlis AI Logo (fast zero-noise GPU loop at 120 FPS!) ---
+        if (uLogoMorph >= 0.9999) {
+          float partType = aLogoB.x;
+          float isKeeper = (partType < 1.5) ? aLogoA.w : step(2.5, partType);
+          if (isKeeper < 0.5) {
+            gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
+            gl_PointSize = 0.0;
+            vColor = vec3(0.0); vAlpha = 0.0; vPointSize = 0.0; vRadiusPx = 0.0;
+            return;
+          }
+          float logoDotScale;
+          vec2 logoPx = computeMarlisLogoPx(logoDotScale);
+          vec2 clipLogo = (logoPx / uResolution) * 2.0 - 1.0;
+          gl_Position = vec4(clipLogo.x, -clipLogo.y, 0.0, 1.0);
+          float radPx = clamp(uBaseR * uDotScale * logoDotScale * uScale * uDpr, 1.0 * uDpr, 4.2 * uDpr);
+          float ptSize = clamp(radPx * 2.0 + 2.0, 1.0, uMaxPt);
+          gl_PointSize = ptSize;
+          vColor = vec3(0.075, 0.078, 0.090);
+          vAlpha = 0.96;
+          vPointSize = ptSize;
+          vRadiusPx = radPx;
+          return;
+        }
+
+        // --- ACT 3: Crisp 3.0s Hold on Bael's 416,015-Dot Photo (instant zero-noise path!) ---
+        if (uMorph >= 0.9999 && uLogoMorph <= 0.0001) {
           float rFinal = uBaseR * uDotScale;
           if (aMeta.y > 0.45) rFinal *= 0.92;
           vec2 clipFinal = (targetScreenPx / uResolution) * 2.0 - 1.0;
@@ -414,10 +1035,92 @@
           return;
         }
 
+        // --- ACT 4: Choreographed 3D Curl-Smoke Vortex & Comet-Sweep Morph (Photo -> Marlis AI Logo!) ---
+        if (uMorph >= 0.9999 && uLogoMorph > 0.0001) {
+          float partType = aLogoB.x;
+          float isKeeper = (partType < 1.5) ? aLogoA.w : step(2.5, partType);
+
+          float logoDotScale;
+          vec2 logoPx = computeMarlisLogoPx(logoDotScale);
+
+          float ringSweep = (partType >= 1.5) ? (0.5 + 0.5 * sin(aLogoA.y - 1.2)) * 0.20 : 0.0;
+          float outerFirst = (1.0 - aMeta.z) * 0.16;
+          float eyeHold = (partType < 1.5) ? 0.10 : 0.0;
+          float st = clamp(outerFirst + ringSweep + eyeHold + aSphere.w * 0.08, 0.0, 0.42);
+
+          float local = clamp((uLogoMorph - st) / max(0.001, 1.0 - st), 0.0, 1.0);
+          float e = easeSilky(local);
+          float bell = sin(e * PI);
+          float bellSoft = bell * (1.0 - 0.30 * e);
+
+          vec2 normStart = (targetScreenPx - uOrbCenter) / max(uLogoSpanPx * 0.5, 1.0);
+          vec3 flowSample = vec3(normStart * 1.85, e * 1.65 + uLogoMorph * 0.85);
+          vec3 curl3D = fastCurl(flowSample, vec3(27.4, 61.9, 14.3));
+
+          vec2 linearPx = mix(targetScreenPx, logoPx, e);
+          vec2 rel = linearPx - uOrbCenter;
+
+          float scaleNorm = uLogoSpanPx / 340.0;
+          float zDepth3D = bell * (0.62 * curl3D.z + 0.38 * sin(aSphere.x * 2.0 + e * PI));
+          vec3 p3D = vec3(rel / max(uLogoSpanPx * 0.5, 1.0), zDepth3D);
+
+          float vortexSpin = bellSoft * (0.48 + 0.42 * aMeta.z);
+          p3D.xy = rot2(vortexSpin) * p3D.xy;
+          p3D.xz = rot2(bell * 0.42) * p3D.xz;
+          p3D.yz = rot2(bell * -0.22) * p3D.yz;
+          p3D.xy *= (1.0 + bell * (0.18 + 0.12 * aMeta.z));
+
+          float persp3D = 2.55 / max(2.55 - p3D.z, 0.85);
+          vec2 projectedPx = uOrbCenter + p3D.xy * persp3D * (uLogoSpanPx * 0.5);
+
+          vec2 delta = logoPx - targetScreenPx;
+          float dist = length(delta) + 0.001;
+          vec2 perp = vec2(-delta.y, delta.x) / dist;
+          vec2 smokeFlow = curl3D.xy * (108.0 * scaleNorm) * bell;
+          float sWave = sin(e * 2.0 * PI + aSphere.y * 1.8) * (24.0 * scaleNorm) * bell;
+
+          vec2 finalScreenPx = projectedPx + smokeFlow + perp * sWave;
+
+          vec3 marlisInk = vec3(0.075, 0.078, 0.090);
+          vec3 champagneMist = vec3(0.42, 0.39, 0.34);
+          float colorMorph = smoothstep(0.16, 0.78, e);
+          float ridgeGlint = smoothstep(0.55, 1.45, length(curl3D)) * bell * (1.0 - smoothstep(0.65, 0.95, e)) * 0.35;
+          vec3 finalCol = mix(aColorAlpha.rgb, marlisInk, colorMorph);
+          finalCol = mix(finalCol, champagneMist, ridgeGlint);
+
+          float rPhoto = uBaseR * uDotScale * (aMeta.y > 0.45 ? 0.92 : 1.0);
+          float photoRadPx = rPhoto * uScale * uDpr;
+          float logoRadPx = clamp(uBaseR * uDotScale * logoDotScale * uScale * uDpr, 1.0 * uDpr, 4.2 * uDpr);
+          float midFine = 1.0 - bell * 0.26;
+          float finalRadPx = mix(photoRadPx, logoRadPx, smoothstep(0.35, 0.95, e)) * midFine * (0.78 + 0.22 * persp3D);
+
+          float keepFade = mix(1.0 - smoothstep(0.14, 0.68, e), 1.0, isKeeper);
+          float depthAlpha = clamp(0.76 + p3D.z * 0.32, 0.45, 1.15);
+          float airyDamp = 1.0 - bell * 0.26;
+          float finalAlpha = mix(aColorAlpha.a, 0.96, smoothstep(0.28, 0.92, e)) * keepFade * airyDamp * depthAlpha;
+
+          if (finalAlpha <= 0.003 || finalRadPx <= 0.04) {
+            gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
+            gl_PointSize = 0.0;
+            vColor = vec3(0.0); vAlpha = 0.0; vPointSize = 0.0; vRadiusPx = 0.0;
+            return;
+          }
+
+          vec2 clip = (finalScreenPx / uResolution) * 2.0 - 1.0;
+          gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+          float ptSize = clamp(finalRadPx * 2.0 + 2.0, 1.0, uMaxPt);
+          gl_PointSize = ptSize;
+          vColor = finalCol;
+          vAlpha = finalAlpha;
+          vPointSize = ptSize;
+          vRadiusPx = finalRadPx;
+          return;
+        }
+
+        // --- ACT 1 & ACT 2: Rotating Dancing 3D Sphere -> Fluid Curl-Smoke Morph -> Photo ---
         float layerRole = aSphere.z;
         float isCompanion = step(1.5, layerRole);
 
-        // During Stage 1 (dancing 3D sphere), skip companion dots so 208K live dots run at 60 FPS!
         if (uMorph <= 0.0001 && isCompanion > 0.5) {
           gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
           gl_PointSize = 0.0;
@@ -425,7 +1128,6 @@
           return;
         }
 
-        // --- Stage 1: Rotating Dark-Black Obsidian 3D Sphere ("Полумесяц", 2.5x, turb 0.65, bright 1.60) ---
         float baseTheta = aSphere.x;
         float cosPhi = aSphere.y;
         float seed = aSphere.w;
@@ -443,12 +1145,10 @@
         float isShell = (layerRole < 0.5 || isCompanion > 0.5) ? 1.0 : 0.0;
         float sinPhi = sqrt(max(1.0 - cosPhi * cosPhi, 0.0001));
 
-        // Smooth swirling spherical currents + lively Toi/Disco beat spin
         float spinTheta = baseTheta + t * (0.14 + 0.05 * shellId) * (shellId > 0.5 ? 1.0 : -0.65)
                         + 0.055 * sin(bPhase * 1.5708) + 0.03 * toiSync;
         vec3 dir = vec3(sinPhi * cos(spinTheta), cosPhi, sinPhi * sin(spinTheta));
 
-        // Sweeping "Полумесяц" luminous hemisphere / dual-cap wave rotating around the 3D sphere
         float waveAng = t * 0.34 + sin(t * 0.23) * 0.95 + sin(bPhase * 0.7854) * 0.28;
         vec3 waveDir = normalize(vec3(cos(waveAng), sin(waveAng) * 0.85, sin(t * 0.29) * 0.55));
         float hemi = 0.5 + 0.5 * dot(dir, waveDir);
@@ -457,7 +1157,6 @@
         float oppRim = smoothstep(0.55, 0.96, 1.0 - hemi) * 0.42;
         float energy = max(crescentCap * (0.34 + 0.66 * shapedHemi), oppRim);
 
-        // Disco / Toi equalizer ripples dancing over the 3D sphere surface!
         float eqBass = kick * (0.068 + 0.032 * hemi);
         float eqMid  = toiSync * 0.044 * sin(cosPhi * 7.0 - bPhase * 2.5 + spinTheta * 2.0);
         float eqHigh = offBeat * 0.028 * cos(spinTheta * 9.0 + bPhase * 5.0 + seed * 3.14);
@@ -482,7 +1181,6 @@
         vec3 sPos = dir * baseR;
         sPos.y += danceJumpY;
 
-        // Turbulence 0.65 whipped dynamically on every beat
         float turb = 0.65 * (1.0 + kick * 0.28 + toiSync * 0.22 + drop * 0.32);
         float driftT = t * 0.22 + kick * 0.08 + drop * 0.14;
 
@@ -499,14 +1197,12 @@
           foldBoost = smoothstep(0.65, 1.75, length(c2)) * energy;
         }
 
-        // Soft spherical outer containment -> crisp round 3D orb
         float r3D = length(sPos);
         float maxSphereR = (isShell > 0.5 ? 0.84 : 0.88) + kick * 0.055 + drop * 0.045;
         if (r3D > maxSphereR && r3D > 0.001) {
           sPos *= (mix(r3D, maxSphereR, 0.78) / r3D);
         }
 
-        // Visible, graceful 3D orbital rotation of the whole sphere + subtle axial tilt + disco sway!
         float rotY = uSpin + uSway.y;
         float rotX = 0.16 + sin(uSpin * 0.65) * 0.14 + uSway.x;
         float rotZ = sin(uSpin * 0.45) * 0.10;
@@ -523,7 +1219,6 @@
         vec2 orbNorm = sPos.xy * persp;
         vec2 orbScreenPx = uOrbCenter + vec2(orbNorm.x, -orbNorm.y) * uOrbRadiusPx;
 
-        // Deep Obsidian-Black Ink palette (brightness 1.60, velvety on warm paper)
         float depthFade = clamp(0.68 + normZ * 0.42, 0.34, 1.16);
         float twinkle = 0.84 + 0.16 * sin(t * 2.2 + seed * 62.83 + offBeat * 3.14);
         float beatFlash = 1.0 + kick * 0.34 + toiSync * 0.16 + drop * 0.28;
@@ -540,7 +1235,6 @@
         float coreMix = clamp(energy * 0.60 + foldBoost * 0.60 + limb * 0.28 + kick * 0.22, 0.0, 1.0);
         vec3 inkColor = mix(inkMist, inkCore, coreMix);
 
-        // --- Stage 2: Fluid Curl-Smoke Stream Morph (ZERO tilted silhouette, ZERO dark smudge!) ---
         vec2 finalScreenPx = orbScreenPx;
         vec3 finalCol = inkColor;
         float finalAlpha = orbAlpha;
@@ -551,31 +1245,22 @@
           float local = clamp((uMorph - st) / max(0.001, 1.0 - st), 0.0, 1.0);
           float e = easeSilky(local);
 
-          // Upright path from rotating 3D sphere -> exact upright target portrait pixel
           vec2 linearPx = mix(orbScreenPx, targetScreenPx, e);
           vec2 delta = targetScreenPx - orbScreenPx;
           float dist = length(delta) + 0.001;
           vec2 perp = vec2(-delta.y, delta.x) / dist;
 
-          // Bell curve peaks cleanly in mid-flight and vanishes smoothly at both ends (e=0 and e=1)
           float bell = sin(e * PI);
-          float bellCurve = bell * bell; // extra smooth tangent departure & arrival!
+          float bellCurve = bell * bell;
           float scaleNorm = uOrbRadiusPx / 210.0;
 
-          // 1. Live 3D Curl-Noise ink-smoke tendrils carrying particles along organic fluid streams!
-          //    Reuses already-computed divergence-free c1 & c2 -> zero extra GPU cost, gorgeous fluid ribbons!
           vec2 curlSmoke = (c1.xy * 115.0 + c2.xy * 68.0) * scaleNorm * bell;
-
-          // 2. Graceful S-curve ribbon sweep along each particle's flight path
           float sCurve = (sin(e * PI) * 44.0 + sin(e * 2.0 * PI) * 26.0 * (aMeta.w - 0.5)) * scaleNorm * (1.0 - e * 0.45);
-
-          // 3. Soft radial ink-cloud breathing so particles spread airily into ribbons before crystallizing
           vec2 outDir = normalize(linearPx - uOrbCenter + vec2(0.001, 0.0));
           vec2 airyBreath = outDir * (28.0 + 34.0 * aMeta.z) * scaleNorm * bellCurve;
 
           finalScreenPx = linearPx + curlSmoke + perp * sCurve + airyBreath;
 
-          // Smooth color blossom: deep obsidian ink -> true portrait RGB colors while crystallizing
           float colorMorph = smoothstep(0.32, 0.86, e);
           finalCol = mix(inkColor, aColorAlpha.rgb, colorMorph);
 
@@ -583,11 +1268,9 @@
           if (aMeta.y > 0.45 && e > 0.88) rPhoto *= 0.92;
           float photoRadPx = rPhoto * uScale * uDpr;
 
-          // Delicate fine dust grains while flowing as smoke streams, locking cleanly at exact portrait size
           float midAirFine = 1.0 - bell * 0.26;
           finalRadPx = mix(finalRadPx, photoRadPx, smoothstep(0.25, 0.94, e)) * midAirFine;
 
-          // Density-conserving silky alpha (zero sudden black flash, zero harsh edge cut!)
           if (isCompanion > 0.5) {
             float compIn = smoothstep(0.38, 0.90, e);
             finalAlpha = aColorAlpha.a * compIn;
@@ -681,12 +1364,16 @@
     bindBuf('aSphere', sphereAttr, 4, gl.FLOAT, false);
     bindBuf('aDetail', detailAttr, 4, gl.FLOAT, false);
     bindBuf('aMeta', metaU8, 4, gl.UNSIGNED_BYTE, true);
+    bindBuf('aLogoA', logoA, 4, gl.FLOAT, false);
+    bindBuf('aLogoB', logoB, 4, gl.FLOAT, false);
+    bindBuf('aWave', waveAttr, 4, gl.FLOAT, false);
 
     const u = {
       res: gl.getUniformLocation(prog, 'uResolution'),
       off: gl.getUniformLocation(prog, 'uOffset'),
       orbCenter: gl.getUniformLocation(prog, 'uOrbCenter'),
       orbRadiusPx: gl.getUniformLocation(prog, 'uOrbRadiusPx'),
+      logoSpanPx: gl.getUniformLocation(prog, 'uLogoSpanPx'),
       scale: gl.getUniformLocation(prog, 'uScale'),
       dpr: gl.getUniformLocation(prog, 'uDpr'),
       baseR: gl.getUniformLocation(prog, 'uBaseR'),
@@ -697,6 +1384,15 @@
       beat: gl.getUniformLocation(prog, 'uBeat'),
       sway: gl.getUniformLocation(prog, 'uSway'),
       morph: gl.getUniformLocation(prog, 'uMorph'),
+      logoMorph: gl.getUniformLocation(prog, 'uLogoMorph'),
+      logoTime: gl.getUniformLocation(prog, 'uLogoTime'),
+      logoEyes: gl.getUniformLocation(prog, 'uLogoEyes'),
+      logoBrow: gl.getUniformLocation(prog, 'uLogoBrow'),
+      logoBreath: gl.getUniformLocation(prog, 'uLogoBreath'),
+      logoRipple: gl.getUniformLocation(prog, 'uLogoRipple'),
+      waveMorph: gl.getUniformLocation(prog, 'uWaveMorph'),
+      waveTime: gl.getUniformLocation(prog, 'uWaveTime'),
+      returnMorph: gl.getUniformLocation(prog, 'uReturnMorph'),
       maxPt: gl.getUniformLocation(prog, 'uMaxPt'),
     };
 
@@ -704,23 +1400,59 @@
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
     // -----------------------------------------------------------------------
-    // 3. Master Timeline:
-    //    0.0s -> 2.5s: Rotating dark-black 3D Sphere dancing at 2.5x speed to 128 BPM Toi/Disco beat
-    //    2.5s -> 5.3s: Silky Curl-Smoke Stream Morph into Bael's 416K upright portrait
+    // 3. Master Timeline + Seamless Endless ~3-Second Showcase Loop:
+    //    Intro (once on load):
+    //      0.0s -> 2.5s: 3D Obsidian Sphere dancing to 128 BPM Toi/Disco beat
+    //      2.5s -> 5.0s: Silky Curl-Smoke Morph -> Bael's 416K Portrait
+    //    Endless Showcase Cycle (repeats forever, auto-pauses off-screen):
+    //      [0.0s -> 3.0s]:   3.0s crisp hold on Bael's 416K Photo
+    //      [3.0s -> 5.5s]:   2.5s 3D Curl-Smoke Vortex Morph -> Marlis AI Logo
+    //      [5.5s -> 8.7s]:   3.2s Live Marlis AI Logo (serious eyes look LEFT -> blink -> RIGHT -> CENTER!)
+    //      [8.7s -> 11.1s]:  2.4s Silky 3D Ribbon Morph -> Colored 3D Soundwave
+    //      [11.1s -> 14.3s]: 3.2s Living 3D Intertwined Soundwave Ribbons
+    //      [14.3s -> 16.8s]: 2.5s Silky 3D Ribbon-to-Portrait Blossom -> back to Bael's 416K Photo!
     // -----------------------------------------------------------------------
     const DANCE_DURATION = 2500;
-    const MORPH_DURATION = 2800;
-    const TOTAL_DURATION = DANCE_DURATION + MORPH_DURATION;
+    const INTRO_MORPH_DURATION = 2500;
+    const INTRO_END = DANCE_DURATION + INTRO_MORPH_DURATION; // 5000 ms
+
+    const PHOTO_HOLD_MS = 3000;
+    const LOGO_MORPH_MS = 2500;
+    const LOGO_HOLD_MS = 3000;
+    const WAVE_MORPH_MS = 2400;
+    const WAVE_HOLD_MS = 3000;
+    const RETURN_MORPH_MS = 2500;
+
+    const T_PHOTO_END = PHOTO_HOLD_MS;                     // 3000
+    const T_LOGO_MORPH_END = T_PHOTO_END + LOGO_MORPH_MS;  // 5500
+    const T_LOGO_HOLD_END = T_LOGO_MORPH_END + LOGO_HOLD_MS; // 8700
+    const T_WAVE_MORPH_END = T_LOGO_HOLD_END + WAVE_MORPH_MS; // 11100
+    const T_WAVE_HOLD_END = T_WAVE_MORPH_END + WAVE_HOLD_MS;  // 14300
+    const CYCLE_TOTAL_MS = T_WAVE_HOLD_END + RETURN_MORPH_MS; // 16800
+
     const USER_SPEED = 2.5;
 
     let morphProg = reducedMotion ? 1.0 : 0.0;
+    let logoMorphProg = 0.0;
+    let waveMorphProg = 0.0;
+    let returnMorphProg = 0.0;
     let simTime = 1.4;
     let beatTime = 0.0;
     let spinAngle = 0.0;
-    let startTime = 0;
+    let logoOrbitTime = 0.0;
+    let logoHoldSec = 0.0;
+    let waveTime = 0.0;
+    let timelineMs = 0.0;
     let lastTime = 0;
+    let isHeroVisible = true;
 
-    function drawFrame(mProg, sTime, bTime, sAngle) {
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        isHeroVisible = entries[0]?.isIntersecting !== false;
+      }, { threshold: 0.02 }).observe(stage);
+    }
+
+    function drawFrame(mProg, lProg, wProg, rProg, sTime, bTime, sAngle, lOrbitTime, lHoldSec, wTime) {
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
 
@@ -728,15 +1460,20 @@
         ? 1.0
         : Math.max(0.0, 1.0 - Math.min(1.0, mProg / 0.30));
       const groove = computeGroove(bTime, grooveStrength);
+      const logoState = (lProg > 0.0001 && wProg < 0.9999 && rProg <= 0.0001)
+        ? computeMarlisLogoState(lHoldSec, lProg)
+        : { open: 1.0, headTilt: 0.0, gazeX: 0.0, gazeY: 0.0, breath: 1.0, rippleAge: 99.0, lidLower: 0.0, browSlant: 0.0 };
 
       const orbCx = BLEED_X + stageW * 0.5;
       const orbCy = BLEED_TOP + stageH * 0.47;
       const orbRadiusPx = Math.min(stageW, stageH) * 0.54;
+      const logoSpanPx = Math.min(stageW, stageH) * 0.90;
 
       gl.uniform2f(u.res, cssW, cssH);
       gl.uniform2f(u.off, offsetX, offsetY);
       gl.uniform2f(u.orbCenter, orbCx, orbCy);
       gl.uniform1f(u.orbRadiusPx, orbRadiusPx);
+      gl.uniform1f(u.logoSpanPx, logoSpanPx);
       gl.uniform1f(u.scale, drawScale);
       gl.uniform1f(u.dpr, dpr);
       gl.uniform1f(u.baseR, BASE_R);
@@ -747,38 +1484,96 @@
       gl.uniform4f(u.beat, groove.kick, groove.toiSync, groove.offBeat, groove.drop);
       gl.uniform2f(u.sway, groove.swayX, groove.swayY);
       gl.uniform1f(u.morph, mProg);
+      gl.uniform1f(u.logoMorph, lProg);
+      gl.uniform1f(u.logoTime, lOrbitTime);
+      gl.uniform4f(u.logoEyes, logoState.open, logoState.headTilt, logoState.gazeX, logoState.gazeY);
+      gl.uniform2f(u.logoBrow, logoState.lidLower, logoState.browSlant);
+      gl.uniform1f(u.logoBreath, logoState.breath);
+      gl.uniform1f(u.logoRipple, logoState.rippleAge);
+      gl.uniform1f(u.waveMorph, wProg);
+      gl.uniform1f(u.waveTime, wTime);
+      gl.uniform1f(u.returnMorph, rProg);
       gl.uniform1f(u.maxPt, maxPt);
 
       gl.drawArrays(gl.POINTS, 0, COUNT);
     }
 
     function tick(now) {
-      const elapsed = now - startTime;
       const dtSec = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
-      if (elapsed <= DANCE_DURATION) {
-        morphProg = 0.0;
-        simTime += dtSec * USER_SPEED;
-        beatTime += dtSec;
-        // Noticeable, graceful 3D orbital spin (~40 deg/sec) while dancing!
-        spinAngle += dtSec * 0.72;
-      } else {
-        morphProg = Math.min(1.0, (elapsed - DANCE_DURATION) / MORPH_DURATION);
-        const coast = Math.max(0.0, 1.0 - morphProg);
-        simTime += dtSec * USER_SPEED * coast * coast;
-        beatTime += dtSec * coast;
-        spinAngle += dtSec * 0.72 * coast * coast;
+      // Advance master choreography clock only while visible (so returning to hero resumes seamlessly!)
+      if (isHeroVisible && !document.hidden) {
+        timelineMs += dtSec * 1000;
+
+        if (timelineMs <= DANCE_DURATION) {
+          morphProg = 0.0;
+          logoMorphProg = 0.0;
+          waveMorphProg = 0.0;
+          returnMorphProg = 0.0;
+          simTime += dtSec * USER_SPEED;
+          beatTime += dtSec;
+          spinAngle += dtSec * 0.72;
+        } else if (timelineMs <= INTRO_END) {
+          morphProg = Math.min(1.0, (timelineMs - DANCE_DURATION) / INTRO_MORPH_DURATION);
+          logoMorphProg = 0.0;
+          waveMorphProg = 0.0;
+          returnMorphProg = 0.0;
+          const coast = Math.max(0.0, 1.0 - morphProg);
+          simTime += dtSec * USER_SPEED * coast * coast;
+          beatTime += dtSec * coast;
+          spinAngle += dtSec * 0.72 * coast * coast;
+        } else {
+          // Seamless endless 3-second showcase cycle: Photo -> Marlis Logo -> 3D Soundwave -> Photo!
+          morphProg = 1.0;
+          const cycleMs = (timelineMs - INTRO_END) % CYCLE_TOTAL_MS;
+
+          if (cycleMs <= T_PHOTO_END) {
+            logoMorphProg = 0.0;
+            waveMorphProg = 0.0;
+            returnMorphProg = 0.0;
+            logoHoldSec = 0.0;
+          } else if (cycleMs <= T_LOGO_MORPH_END) {
+            logoMorphProg = Math.min(1.0, (cycleMs - T_PHOTO_END) / LOGO_MORPH_MS);
+            waveMorphProg = 0.0;
+            returnMorphProg = 0.0;
+            logoHoldSec = 0.0;
+            if (logoMorphProg > 0.5) {
+              logoOrbitTime += dtSec * ((logoMorphProg - 0.5) * 2.0);
+            }
+          } else if (cycleMs <= T_LOGO_HOLD_END) {
+            logoMorphProg = 1.0;
+            waveMorphProg = 0.0;
+            returnMorphProg = 0.0;
+            logoHoldSec = (cycleMs - T_LOGO_MORPH_END) / 1000;
+            logoOrbitTime += dtSec;
+          } else if (cycleMs <= T_WAVE_MORPH_END) {
+            logoMorphProg = 1.0;
+            waveMorphProg = Math.min(1.0, (cycleMs - T_LOGO_HOLD_END) / WAVE_MORPH_MS);
+            returnMorphProg = 0.0;
+            logoHoldSec = LOGO_HOLD_MS / 1000;
+            logoOrbitTime += dtSec * (1.0 - waveMorphProg);
+            waveTime += dtSec * Math.max(0.25, waveMorphProg);
+          } else if (cycleMs <= T_WAVE_HOLD_END) {
+            logoMorphProg = 1.0;
+            waveMorphProg = 1.0;
+            returnMorphProg = 0.0;
+            waveTime += dtSec;
+          } else {
+            logoMorphProg = 1.0;
+            waveMorphProg = 1.0;
+            returnMorphProg = Math.min(1.0, (cycleMs - T_WAVE_HOLD_END) / RETURN_MORPH_MS);
+            waveTime += dtSec * (1.0 - returnMorphProg * 0.65);
+          }
+        }
+
+        drawFrame(
+          morphProg, logoMorphProg, waveMorphProg, returnMorphProg,
+          simTime, beatTime, spinAngle, logoOrbitTime, logoHoldSec, waveTime
+        );
       }
 
-      drawFrame(morphProg, simTime, beatTime, spinAngle);
-
-      if (elapsed < TOTAL_DURATION) {
-        requestAnimationFrame(tick);
-      } else {
-        morphProg = 1.0;
-        drawFrame(1.0, simTime, beatTime, spinAngle);
-      }
+      requestAnimationFrame(tick);
     }
 
     function startSequence() {
@@ -787,23 +1582,35 @@
 
       if (reducedMotion) {
         morphProg = 1.0;
-        drawFrame(1.0, simTime, beatTime, spinAngle);
+        logoMorphProg = 0.0;
+        waveMorphProg = 0.0;
+        returnMorphProg = 0.0;
+        drawFrame(1.0, 0.0, 0.0, 0.0, simTime, beatTime, spinAngle, 0.0, 0.0, 0.0);
         return;
       }
 
-      startTime = performance.now();
-      lastTime = startTime;
+      lastTime = performance.now();
+      timelineMs = 0.0;
       morphProg = 0.0;
+      logoMorphProg = 0.0;
+      waveMorphProg = 0.0;
+      returnMorphProg = 0.0;
       simTime = 1.4;
       beatTime = 0.0;
       spinAngle = 0.0;
-      drawFrame(0.0, simTime, beatTime, spinAngle);
+      logoOrbitTime = 0.0;
+      logoHoldSec = 0.0;
+      waveTime = 0.0;
+      drawFrame(0.0, 0.0, 0.0, 0.0, simTime, beatTime, spinAngle, 0.0, 0.0, 0.0);
       requestAnimationFrame(tick);
     }
 
     const onResize = () => {
       if (!computeFit()) return;
-      drawFrame(morphProg, simTime, beatTime, spinAngle);
+      drawFrame(
+        morphProg, logoMorphProg, waveMorphProg, returnMorphProg,
+        simTime, beatTime, spinAngle, logoOrbitTime, logoHoldSec, waveTime
+      );
       canvas.classList.add('is-ready');
     };
 
