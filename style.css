@@ -442,7 +442,7 @@ button:focus-visible {
     height: calc(100% + 110px);
     display: block;
     opacity: 0;
-    transition: opacity var(--dur-enter) var(--ease);
+    transition: opacity 140ms ease-out;
     pointer-events: none;
 }
 
